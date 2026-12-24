@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.DS_Store
+套用_*.md
+!套用_範例.md
