@@ -7,7 +7,7 @@
 ![Claude Code Skill](https://img.shields.io/badge/Claude_Code-Skill_%2Fedo-D97757?style=flat-square)
 ![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B_stdlib_only-3776AB?style=flat-square)
 ![Playbook 17 sections](https://img.shields.io/badge/Playbook-17_sections-2F363D?style=flat-square)
-![Templates 21 files](https://img.shields.io/badge/Templates-21_files-2F363D?style=flat-square)
+![Templates 23 files](https://img.shields.io/badge/Templates-23_files-2F363D?style=flat-square)
 
 Ever watched an AI chat get longer and foggier, until it turns around and walks straight into the thing you banned an hour ago? Had several sessions open at once and lost track of which one is actually in charge? That is the Warring States period.
 
@@ -83,10 +83,10 @@ flowchart TB
 
 | Role | Handles | Stays out of |
 |---|---|---|
-| **Gate** (窗口) | The first session the user opens; creates the working folder, opens sessions on request (all at tier 1), judges model and effort level for itself, returns session IDs, and logs word for word what the user says in the Gate session | Doing the work, reading large files, collecting or relaying approvals |
+| **Gate** (窗口) | The first session the user opens; creates the working folder, opens sessions from request files (all at tier 1), sends an agent to do the things only it has the tools for, returns session IDs, and logs word for word what the user says in the Gate session | Doing the work, reading large files, collecting or relaying approvals |
 | **Steward** (總管) | The one role that deals with the user; splits up the work, schedules resources, prepares questions and approval sheets, and maintains `00_現況.md` (the status file) | Doing the work itself, opening sessions, committing on behalf of Lines |
 | **Line** (線) | The one that does the work; each Line owns one stretch of the job, writes approval sheets, acts only after verifying the user's own words, keeps writing checkpoints, and commits on a working branch | Opening sessions, asking the user questions about the content of the work in its own session (those all go to the Steward) |
-| **Aide** (幕僚) | Always on patrol, on a cheaper-tier model; takes check-ins, checks usage, retitles sessions, archives predecessors, records spending, and runs the subagent throttle for every session | Judging whether content is right, collecting or relaying approvals or the user's words |
+| **Aide** (幕僚) | Always on patrol, on a cheaper-tier model; takes check-ins, checks that newly opened sessions are running, checks usage, retitles sessions, archives predecessors, records spending, and runs the subagent throttle for every session | Judging whether content is right, collecting or relaying approvals or the user's words |
 
 > Every session is opened by the **Gate**. However many times the Steward, the Lines, and the Aide rotate, the hierarchy never gets deeper.
 
@@ -94,7 +94,7 @@ flowchart TB
 
 ## 🔥 Farewell, Warring States: How Many of These Five Disasters Have You Lived Through?
 
-- **Context fills up and gets auto-compacted.** The rules you set and the paths you ruled out are quietly squeezed into a vague summary, and the AI starts stepping into traps you banned an hour ago. A bakufu **prepares to hand off at 65% and rotates before 75%** instead of gambling on compaction.
+- **Context fills up and gets auto-compacted.** The rules you set and the paths you ruled out are quietly squeezed into a vague summary, and the AI starts stepping into traps you banned an hour ago. A bakufu **prepares to hand off at 65% and rotates before 75%** instead of gambling on compaction. The Gate is the one exception: it brings its checkpoint up to date first, you type `/compact`, and it rereads its files before carrying on.
 - **A new session remembers nothing.** You explain the background all over again, and whether it knows how far the last one got, or what was promised to whom, is down to luck. A bakufu requires a checkpoint after every step, plus a handoff memo and a briefing file at every rotation, so the thread is picked up from files on disk.
 - **Several sessions run at once and nobody can tell which one is current.** The titles look alike, old sessions are still open, and a message pasted into the wrong one sinks without a trace. A bakufu fixes the title format (`★現任 總管N`, "current Steward N"; `勿刪｜窗口`, "do not delete | Gate"), always keeps the three key current IDs on the first line of `00_現況.md`, and archives a session that has handed off once four conditions are met.
 - **Your words change shape after two relays.** The Steward condenses them for a Line, or a secondhand paraphrase gets treated as a go-ahead. A bakufu requires everything the user says to be logged word for word in `使用者的話.md` ("the user's words"). For anything that needs approval, the Line doing the work runs `user_words.py` itself first and starts only when it finds the words the user typed.
@@ -105,13 +105,13 @@ flowchart TB
 ## ✨ Seven House Laws for a Peaceful Reign
 
 1. **Prepare at 65%, rotate before 75%, and the Lines keep running while the Steward rotates**
-   Every role uses the same thresholds, and rotating does not require asking the user. The Lines carry on while the Steward hands off, and the incoming Steward recaps the key context to the outgoing one before taking over (playbook Section 6).
+   Every role uses the same thresholds, and rotating does not require asking the user. (The Gate compacts at the threshold, and rotates only if that does not work.) The Lines carry on while the Steward hands off, and the incoming Steward recaps the key context to the outgoing one before taking over (playbook Section 6).
 2. **No secondhand approvals: verify the user's own words before acting**
    Anything over the threshold starts with an approval sheet, and only what is written on it is approved. Even after the user says yes in the Steward's session, the Line doing the work still runs `user_words.py` to check the message the user typed before it acts (playbook Section 7).
 3. **A cheaper model as resident Aide, on patrol and on the subagent throttle**
    The Aide checks usage and archiving every 30 minutes, uses local file times every 5 minutes to catch stalls (no API calls), and keeps the number of subagents running at once to 4 for the whole job and 2 per session (playbook Section 12).
-4. **Model and effort level judged fresh each time, not rubber-stamped**
-   When the Gate opens a session, it judges model and effort level from the nature of the task and specifies both explicitly. If it sees things differently from the Steward, they compare notes for one round first. Opening a Line on a cheaper-tier model takes strong agreement from both (playbook Section 11).
+4. **Model and effort level follow the table, and exceptions get reviewed**
+   The session making the request writes down the values from the table, and the Gate opens with those and specifies both explicitly. Anything that departs from the table needs a reason, and if the Gate disagrees, it compares notes with the Steward for one round first. Opening a Line on a cheaper-tier model takes strong agreement from both (playbook Section 11).
 5. **Write everything down, read very little at startup**
    Checkpoints are written after each step, and long reports go into files with only the path and a summary sent along. A new session reads just the few small files it needs, so the back records do not eat its context (playbook Sections 5 and 13).
 6. **Signposts for shared resources, and rules for sleeping and waking**
@@ -250,6 +250,7 @@ The defaults in the playbook lean conservative: no more than **8** live sessions
 - Everything described here is a rule written for the AI to follow, not something a program enforces. "Verify the user's own words before acting" and "rotate at the threshold" depend on the AI doing what the playbook says. When it does not, what you have is the record left in the files, which you can look back through. It is not a lock that can stop the AI.
 - The fully automatic flow depends on Claude Code's remote session tools. Without them, you have to open sessions and paste in the briefing files by hand.
 - Newly opened sessions run under your own permission settings. If those require a person to allow every action, a session nobody is watching will stop there and wait, and from the outside it looks as if it has stalled.
+- When the Gate fills up, you have to type `/compact` in the Gate session yourself and let the Steward know. This has been done once, with one Gate. Rules in the playbook marked 〔試行〕 ("on trial") or 〔未驗〕 ("not verified") have not been used enough, or not been checked, yet; the list is at the end of Section 2.
 - The context denominator defaults to 400,000 (roughly where auto-compaction happens, not the model's stated maximum), and the entry does not ask what yours is. If it is not that number, write it in row 5 of the settings page and add `--window` when measuring.
 - Everything in `scripts/` is tied to Claude Code's local transcript format. With other tools, both usage and verification of the user's words have to be done by hand.
 - The generic entry `開府.md` has not been tested on other vendors' tools as of the first public release.
@@ -272,7 +273,7 @@ This is a way of working that one person arrived at through heavy use of Claude 
 | [`skill/edo/SKILL.md`](skill/edo/SKILL.md) | The `/edo` skill entry for Claude Code |
 | [`開府.md`](開府.md) | Generic entry not tied to any tool (an extra) |
 | [`套用_範例.md`](套用_範例.md) | Sample workspace settings page (with the 22 adjustable parameters and the line for your rules file) |
-| `templates/` | 21 Markdown templates (shared briefing, status, approval sheet, briefing files for each role, handoff, patrol, dissolution, and so on) |
+| `templates/` | 23 Markdown templates (shared briefing, the Gate's one-page briefing, request file for the Gate, status, approval sheet, briefing files for each role, handoff, patrol, dissolution, and so on) |
 | [`scripts/ctx_usage.py`](scripts/ctx_usage.py) | Reads Claude Code's local transcripts and works out a session's context usage |
 | [`scripts/user_words.py`](scripts/user_words.py) | Copies out, word for word, the messages the user typed and their question-box answers, for verifying approvals |
 | [`scripts/cc_transcript.py`](scripts/cc_transcript.py) | Read-only module shared by `ctx_usage.py` and `user_words.py` |
