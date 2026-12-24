@@ -171,7 +171,7 @@ Below, replace `<path-to-clone>` with the full path of your clone. A **local ID*
   ```bash
   python3 <path-to-clone>/scripts/ctx_usage.py --list
   ```
-  `--list` shows how much each running session has used; add `--cwd <keyword>` to list only those whose working folder contains that text. To measure just one, replace `--list` with its session ID or local ID. If you ask the AI to run it inside a Claude Code session, running it with no arguments measures that session itself. In an ordinary terminal the program cannot tell which session is "itself", so give it an ID or use `--list`. The denominator defaults to 400,000; if your model's context window is not that size (200,000, for example), you must add `--window <number>`, or the reading will never reach the thresholds. Adjust the thresholds with `--prep` and `--hand`.
+  `--list` shows how much each running session has used; add `--cwd <keyword>` to list only those whose working folder contains that text. To measure just one, replace `--list` with its session ID or local ID. If you ask the AI to run it inside a Claude Code session, running it with no arguments measures that session itself. In an ordinary terminal the program cannot tell which session is "itself", so give it an ID or use `--list`. The denominator defaults to 400,000, meaning roughly where auto-compaction happens, not the model's stated maximum. If your sessions auto-compact at a different point (200,000, for example), you must add `--window <number>`, or the thresholds will be off. Adjust the thresholds with `--prep` and `--hand`.
 
 - **Copy out the user's words verbatim** (takes only what the user typed, `origin.kind=human`, and answers given in question boxes):
   ```bash
@@ -250,7 +250,7 @@ The defaults in the playbook lean conservative: no more than **8** live sessions
 - Everything described here is a rule written for the AI to follow, not something a program enforces. "Verify the user's own words before acting" and "rotate at the threshold" depend on the AI doing what the playbook says. When it does not, what you have is the record left in the files, which you can look back through. It is not a lock that can stop the AI.
 - The fully automatic flow depends on Claude Code's remote session tools. Without them, you have to open sessions and paste in the briefing files by hand.
 - Newly opened sessions run under your own permission settings. If those require a person to allow every action, a session nobody is watching will stop there and wait, and from the outside it looks as if it has stalled.
-- The context denominator defaults to 400,000, and the entry does not ask what your model's is. If it is not that number, write it in row 5 of the settings page and add `--window` when measuring.
+- The context denominator defaults to 400,000 (roughly where auto-compaction happens, not the model's stated maximum), and the entry does not ask what yours is. If it is not that number, write it in row 5 of the settings page and add `--window` when measuring.
 - Everything in `scripts/` is tied to Claude Code's local transcript format. With other tools, both usage and verification of the user's words have to be done by hand.
 - The generic entry `開府.md` has not been tested on other vendors' tools as of the first public release.
 - The playbook is written for local Claude Code plus remote sessions. A purely cloud-based session cannot read an entry and playbook installed on your own machine; this has not been tried.
